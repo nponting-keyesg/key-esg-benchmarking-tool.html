@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESG Metrics Benchmarking Tool — KEY ESG</title>
+
+  <!-- ============================================================
+    HUBSPOT CONFIGURATION — update these two values before going live
+    1. Portal ID: your HubSpot account ID (found in Settings > Account Setup)
+    2. Form ID: GUID of the form you want to use (found in Marketing > Forms > [form] > Share > Embed)
+    ============================================================ -->
+  <script>
+    const HS_PORTAL_ID = '25631997';
+    const HS_FORM_ID   = '22c9244d-ddb7-4e65-be0a-5de63fb2c211';
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark:   #003A40;
+      --green-accent: #23C983;
+      --amber:        #FFB549;
+      --coral:        #FF6949;
+      --white:        #FFFFFF;
+      --surface:      #F6F8F7;
+      --border:       #D8E2DF;
+      --text:         #0E1A1C;
+      --text-muted:   #5A7070;
+      --radius-sm:    6px;
+      --radius-md:    10px;
+      --radius-lg:    16px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1rem;
+    }
+
+    /* ---- Shell ---- */
+    .shell {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* ---- Header ---- */
+    .tool-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 2.5rem;
+    }
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .logo-mark svg { flex-shrink: 0; }
+    .logo-wordmark {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green-dark);
+      letter-spacing: 0.04em;
+    }
+
+    /* ---- Card ---- */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+    }
+
+    /* ---- Progress ---- */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 2rem;
+    }
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: var(--surface);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green-accent);
+      border-radius: 2px;
+      transition: width 0.35s ease;
+    }
+    .progress-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      min-width: 56px;
+      text-align: right;
+    }
+
+    /* ---- Intro ---- */
+    .intro-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--green-accent);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .intro-heading {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1.25;
+      margin-bottom: 1rem;
+    }
+    .intro-body {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 2rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green-accent);
+      flex-shrink: 0;
+    }
+
+    /* ---- Question ---- */
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .q-category {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--green-accent);
+    }
+    .q-peer {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .q-heading {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 0.4rem;
+      line-height: 1.35;
+    }
+    .q-examples {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text);
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+      width: 100%;
+    }
+    .opt:hover { border-color: #8FC9B5; background: #F0FBF7; }
+    .opt.selected { border-color: var(--green-accent); background: #F0FBF7; color: var(--green-dark); }
+    .opt-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt.selected .opt-radio { background: var(--green-accent); border-color: var(--green-accent); }
+    .opt-radio-inner {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .opt.selected .opt-radio-inner { opacity: 1; }
+
+    /* ---- Nav ---- */
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2rem;
+    }
+    .btn-primary {
+      padding: 11px 26px;
+      background: var(--green-dark);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.32; cursor: not-allowed; }
+    .btn-ghost {
+      padding: 11px 18px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--surface); }
+
+    /* ---- HubSpot Gate ---- */
+    .gate-heading {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 0.5rem;
+    }
+    .gate-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      line-height: 1.65;
+    }
+
+    /* HubSpot form overrides — scoped to .hs-form-wrap */
+    .hs-form-wrap .hs-form fieldset { max-width: 100% !important; }
+    .hs-form-wrap .hs-form .hs-input {
+      width: 100% !important;
+      padding: 10px 13px !important;
+      border: 1.5px solid var(--border) !important;
+      border-radius: var(--radius-md) !important;
+      font-family: 'DM Sans', sans-serif !important;
+      font-size: 14px !important;
+      color: var(--text) !important;
+      background: var(--white) !important;
+      transition: border-color 0.15s !important;
+    }
+    .hs-form-wrap .hs-form .hs-input:focus {
+      outline: none !important;
+      border-color: var(--green-accent) !important;
+    }
+    .hs-form-wrap .hs-form .hs-button {
+      padding: 11px 26px !important;
+      background: var(--green-dark) !important;
+      color: white !important;
+      border: none !important;
+      border-radius: var(--radius-md) !important;
+      font-family: 'DM Sans', sans-serif !important;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+      transition: opacity 0.15s !important;
+    }
+    .hs-form-wrap .hs-form .hs-button:hover { opacity: 0.88 !important; }
+    .hs-form-wrap .hs-form label {
+      font-family: 'DM Sans', sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--text) !important;
+      margin-bottom: 5px !important;
+      display: block !important;
+    }
+    .hs-form-wrap .hs-form .hs-error-msgs {
+      list-style: none !important;
+      padding: 0 !important;
+    }
+    .hs-form-wrap .hs-form .hs-error-msgs li {
+      font-size: 12px !important;
+      color: var(--coral) !important;
+      margin-top: 3px !important;
+    }
+    .hs-form-wrap .hs-form .hs-form-field { margin-bottom: 14px !important; }
+    .hs-form-wrap .legal-consent-container { font-size: 12px !important; color: var(--text-muted) !important; line-height: 1.6 !important; }
+
+    /* ---- Report ---- */
+    .score-hero {
+      background: var(--green-dark);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      margin-bottom: 2rem;
+    }
+    .score-circle {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+    }
+    .score-info h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 4px;
+    }
+    .score-info p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.55;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .breakdown-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 1.75rem;
+    }
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+    .br-label { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+    .br-bar-wrap { width: 100px; height: 5px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+    .br-bar { height: 100%; border-radius: 3px; }
+    .br-peer { font-size: 12px; color: var(--text-muted); min-width: 72px; text-align: right; }
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-ok      { background: #E6F8F1; color: #0F6E56; }
+    .badge-partial { background: #FEF3E2; color: #854F0B; }
+    .badge-gap     { background: #FFF0ED; color: #993C1D; }
+
+    .next-steps {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .next-steps h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 1rem;
+    }
+    .next-steps ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .next-steps li {
+      display: flex;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .li-arrow { color: var(--green-accent); font-weight: 700; flex-shrink: 0; }
+    .next-steps li strong { color: var(--text); }
+
+    .cta-strip {
+      background: var(--green-dark);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .cta-strip p { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.55; }
+    .cta-strip strong { color: white; }
+    .btn-accent {
+      padding: 11px 22px;
+      background: var(--green-accent);
+      color: var(--green-dark);
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .restart-link {
+      display: block;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 0.5rem;
+    }
+    .restart-link:hover { color: var(--text); }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 520px) {
+      body { padding: 1.5rem 0.75rem; }
+      .card { padding: 1.5rem; }
+      .score-hero { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .cta-strip { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Logo -->
+  <div class="tool-header">
+    <a class="logo-mark" href="https://keyesg.com" target="_blank" rel="noopener">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="28" height="28" rx="6" fill="#003A40"/>
+        <path d="M8 20L14 14L8 8" stroke="#23C983" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 8H20" stroke="#FFB549" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M14 14H19" stroke="#23C983" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M14 20H20" stroke="#FF6949" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-wordmark">KEY ESG</span>
+    </a>
+  </div>
+
+  <!-- Main card -->
+  <div class="card" id="main-card">
+    <div id="app-root"></div>
+  </div>
+</div>
+
+<!-- HubSpot Forms script (loaded once) -->
+<script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>
+
+<script>
+// ─── Data ─────────────────────────────────────────────────────────────────
+const CATEGORIES = [
+  { id:'workforce', label:'Workforce demographics',   peerPct:19, metrics:749,  examples:'Employee headcount, FTE breakdown, absenteeism rate' },
+  { id:'energy',    label:'Energy consumption',        peerPct:6,  metrics:245,  examples:'Scope 2 energy (kWh), renewable energy %, energy intensity ratio' },
+  { id:'health',    label:'Health & safety',           peerPct:5,  metrics:190,  examples:'Lost time injury rate, safety audits, incident reporting processes' },
+  { id:'climate',   label:'Climate & carbon',          peerPct:4,  metrics:171,  examples:'Scope 1 GHG (tCO2e), Scope 3 emissions, science-based targets' },
+  { id:'diversity', label:'Diversity & inclusion',     peerPct:4,  metrics:167,  examples:'Female leadership %, pay equity analysis, D&I training hours' },
+  { id:'supply',    label:'Supply chain',              peerPct:4,  metrics:148,  examples:'Supplier ESG screening, local procurement %, high-risk supplier audits' },
+  { id:'waste',     label:'Waste & circular economy',  peerPct:3,  metrics:129,  examples:'Waste to landfill (tonnes), recycling rate %, water reuse' },
+  { id:'governance',label:'Governance & board',        peerPct:3,  metrics:119,  examples:'Board diversity, ESG in exec remuneration, oversight disclosures' },
+  { id:'cyber',     label:'Data & cybersecurity',      peerPct:3,  metrics:115,  examples:'Data breach incidents, GDPR compliance evidence, cyber insurance' },
+  { id:'water',     label:'Water management',          peerPct:3,  metrics:110,  examples:'Total water withdrawal (ML), water stress exposure, discharge quality' },
+];
+
+const OPTIONS = [
+  { value:2, label:'Yes — we track and report this' },
+  { value:1, label:'Partially — we collect some data' },
+  { value:0, label:'No — not currently measured' },
+];
+
+// ─── State ────────────────────────────────────────────────────────────────
+let step = 0;   // 0=intro, 1..N=questions, N+1=gate, N+2=report
+let answers = {};
+let leadInfo = {};
+const N = CATEGORIES.length;
+
+// ─── Render dispatcher ────────────────────────────────────────────────────
+function render() {
+  const root = document.getElementById('app-root');
+  if      (step === 0)     root.innerHTML = tmplIntro();
+  else if (step <= N)      root.innerHTML = tmplQuestion(step - 1);
+  else if (step === N + 1) { root.innerHTML = tmplGate(); mountHubSpot(); }
+  else                     root.innerHTML = tmplReport();
+}
+
+// ─── Templates ────────────────────────────────────────────────────────────
+function tmplIntro() {
+  return `
+    <p class="intro-eyebrow">Free benchmarking tool</p>
+    <h1 class="intro-heading">How does your ESG measurement compare to your peers?</h1>
+    <p class="intro-body">We analysed 3,958 metrics tracked by companies on the KEY ESG platform. Answer 10 questions to get a personalised gap report showing where you stand — and where to focus next.</p>
+    <div class="pills">
+      <span class="pill"><span class="pill-dot"></span>10 ESG categories</span>
+      <span class="pill"><span class="pill-dot"></span>Real platform benchmarks</span>
+      <span class="pill"><span class="pill-dot"></span>Personalised gap report</span>
+      <span class="pill"><span class="pill-dot"></span>Takes ~3 minutes</span>
+    </div>
+    <button class="btn-primary" onclick="go(1)">Start benchmarking →</button>
+  `;
+}
+
+function tmplQuestion(idx) {
+  const cat = CATEGORIES[idx];
+  const cur = answers[cat.id];
+  const pct = Math.round((idx / N) * 100);
+  return `
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <span class="progress-text">Question ${idx + 1} of ${N}</span>
+    </div>
+    <div class="q-meta">
+      <span class="q-category">${cat.label}</span>
+      <span class="q-peer">${cat.peerPct}% of platform metrics</span>
+    </div>
+    <h2 class="q-heading">Are you currently measuring ${cat.label.toLowerCase()}?</h2>
+    <p class="q-examples">Examples: ${cat.examples}</p>
+    <div class="options">
+      ${OPTIONS.map(o => `
+        <button class="opt${cur === o.value ? ' selected' : ''}" onclick="pick('${cat.id}', ${o.value})">
+          <div class="opt-radio"><div class="opt-radio-inner"></div></div>
+          <span>${o.label}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="nav-row">
+      ${idx > 0 ? `<button class="btn-ghost" onclick="go(${step - 1})">← Back</button>` : ''}
+      <button class="btn-primary" id="next-btn" onclick="go(${step + 1})" ${cur === undefined ? 'disabled' : ''}>
+        ${idx === N - 1 ? 'See my results →' : 'Next →'}
+      </button>
+    </div>
+  `;
+}
+
+function tmplGate() {
+  return `
+    <h2 class="gate-heading">Your gap report is ready</h2>
+    <p class="gate-sub">Enter your details below to see your personalised ESG benchmarking results. Our team will also follow up to walk you through any gaps on the KEY ESG platform.</p>
+    <div class="hs-form-wrap" id="hs-form-target"></div>
+  `;
+}
+
+function tmplReport() {
+  const scored = CATEGORIES.map(c => ({ ...c, score: answers[c.id] !== undefined ? answers[c.id] : 0 }));
+  const total  = scored.reduce((s,c) => s + c.score, 0);
+  const maxPts = N * 2;
+  const pct    = Math.round((total / maxPts) * 100);
+
+  const coverageLabel = pct >= 70 ? 'Strong coverage' : pct >= 40 ? 'Developing coverage' : 'Early stage';
+  const coverageSub   = pct >= 70
+    ? 'You\'re measuring well across the major ESG categories. Focus next on depth, consistency, and framework alignment.'
+    : pct >= 40
+    ? 'You have a solid foundation but gaps in high-priority areas that most peers are actively measuring.'
+    : 'Significant measurement gaps exist. Prioritising the top 3–4 categories will have the greatest impact quickly.';
+
+  // SVG donut
+  const r = 32, cx = 42, cy = 42, circ = 2 * Math.PI * r;
+  const dash = (pct / 100) * circ;
+  const donut = `
+    <svg class="score-circle" viewBox="0 0 84 84">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#23C983" stroke-width="7"
+        stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+        stroke-dashoffset="${(circ / 4).toFixed(1)}"
+        stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>
+      <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="18" fill="white">${pct}</text>
+      <text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="rgba(255,255,255,0.55)">/100</text>
+    </svg>`;
+
+  const gaps     = scored.filter(c => c.score === 0);
+  const partials = scored.filter(c => c.score === 1);
+  const topItems = [...gaps, ...partials].slice(0, 3);
+
+  return `
+    <div class="score-hero">
+      ${donut}
+      <div class="score-info">
+        <h2>${coverageLabel}</h2>
+        <p>${coverageSub}</p>
+      </div>
+    </div>
+
+    <p class="section-label">Category breakdown</p>
+    <div class="breakdown-card">
+      ${scored.map(c => {
+        const badge  = c.score === 2 ? 'badge-ok' : c.score === 1 ? 'badge-partial' : 'badge-gap';
+        const lbl    = c.score === 2 ? 'Tracking' : c.score === 1 ? 'Partial' : 'Gap';
+        const barClr = c.score === 2 ? '#23C983'  : c.score === 1 ? '#FFB549' : '#FF6949';
+        const barW   = c.score === 2 ? 100 : c.score === 1 ? 48 : 8;
+        return `<div class="breakdown-row">
+          <span class="br-label">${c.label}</span>
+          <div class="br-bar-wrap"><div class="br-bar" style="width:${barW}%;background:${barClr}"></div></div>
+          <span class="br-peer">${c.peerPct}% of peers</span>
+          <span class="badge ${badge}">${lbl}</span>
+        </div>`;
+      }).join('')}
+    </div>
+
+    ${topItems.length > 0 ? `
+    <div class="next-steps">
+      <h3>Recommended next steps</h3>
+      <ul>
+        ${topItems.map(c => `
+          <li>
+            <span class="li-arrow">→</span>
+            <span>Start measuring <strong>${c.label.toLowerCase()}</strong> — tracked by ${c.peerPct}% of platform users across ${c.metrics} metrics. Example first metric: ${c.examples.split(',')[0].trim()}.</span>
+          </li>`).join('')}
+        <li>
+          <span class="li-arrow">→</span>
+          <span>Consider aligning to <strong>SFDR/PAI or GRI Standards</strong> — 72 metrics on the platform reference these frameworks, which may be required by your investors or regulators.</span>
+        </li>
+      </ul>
+    </div>` : ''}
+
+    <div class="cta-strip">
+      <p><strong>Ready to close these gaps?</strong><br>See how companies use KEY ESG to build a complete, audit-ready metrics framework.</p>
+      <a class="btn-accent" href="https://keyesg.com/book-demo" target="_blank" rel="noopener">Book a demo</a>
+    </div>
+
+    <span class="restart-link" onclick="restart()">Start the assessment again</span>
+  `;
+}
+
+// ─── Actions ──────────────────────────────────────────────────────────────
+function go(target) {
+  if (step > 0 && step <= N) {
+    const cat = CATEGORIES[step - 1];
+    if (target > step && answers[cat.id] === undefined) return;
+  }
+  step = target;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function pick(id, val) {
+  answers[id] = val;
+  // Re-render just the options & enable next button
+  document.querySelectorAll('.opt').forEach(el => el.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  const nb = document.getElementById('next-btn');
+  if (nb) nb.disabled = false;
+}
+
+function restart() {
+  step = 0; answers = {}; leadInfo = {};
+  render();
+}
+
+// ─── HubSpot form mount ───────────────────────────────────────────────────
+function mountHubSpot() {
+  if (typeof hbspt === 'undefined') {
+    // Fallback: HubSpot script not loaded (e.g. local dev without internet)
+    document.getElementById('hs-form-target').innerHTML = `
+      <p style="font-size:13px;color:var(--text-muted);padding:1rem;background:var(--surface);border-radius:var(--radius-md);">
+        ⚠ HubSpot form could not be loaded. Please check that your Portal ID and Form ID are set correctly at the top of this file.
+      </p>`;
+    return;
+  }
+
+  // Build hidden field values summarising the quiz answers
+  const scoreVal  = Math.round((CATEGORIES.reduce((s,c) => s + (answers[c.id] || 0), 0) / (N * 2)) * 100);
+  const gapList   = CATEGORIES.filter(c => answers[c.id] === 0).map(c => c.label).join('; ') || 'None';
+
+  hbspt.forms.create({
+    portalId:  HS_PORTAL_ID,
+    formId:    HS_FORM_ID,
+    target:    '#hs-form-target',
+    onFormReady: function($form) {
+      // Pass quiz data into hidden HubSpot fields
+      // These field names must match hidden fields you've added to your HubSpot form
+      setHsField($form, 'esg_benchmark_score',   scoreVal);
+      setHsField($form, 'esg_measurement_gaps',  gapList);
+    },
+    onFormSubmit: function() {
+      // Advance to the report once the form is submitted
+      step = N + 2;
+      render();
+    }
+  });
+}
+
+function setHsField($form, name, value) {
+  const el = $form.find('input[name="' + name + '"]');
+  if (el.length) el.val(value).trigger('change');
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────────────
+render();
+</script>
+
+</body>
+</html>
